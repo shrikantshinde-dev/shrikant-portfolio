@@ -4,82 +4,114 @@ import { useState } from "react";
 import { ContactForm } from "@/components/ContactForm";
 import { EditIconButton, EditToolbar } from "@/components/edit/EditControls";
 import { SettingsEditor } from "@/components/edit/editors";
+import { PageHeader } from "@/components/site/PageHeader";
+import { githubReposUrl, LeetCodeIcon } from "@/components/site/ProfileLinks";
 import { Reveal } from "@/components/site/Reveal";
 import type { SiteSettings } from "@/lib/types";
 
-type ContactLink = {
-  href: string;
-  label: string;
-  kind: "Email" | "LinkedIn" | "GitHub";
-};
+type Kind = "Email" | "LinkedIn" | "GitHub" | "LeetCode" | "Location";
+type ContactLink = { href: string; label: string; kind: Exclude<Kind, "Location"> };
 
-export function ContactPage({ settings }: { settings: SiteSettings }) {
+export function ContactPage({ settings, showHeader = true }: { settings: SiteSettings; showHeader?: boolean }) {
   const [editing, setEditing] = useState(false);
-  const links = [
+  const [copied, setCopied] = useState(false);
+  const raw: (ContactLink | null)[] = [
     settings.email ? { href: `mailto:${settings.email}`, label: settings.email, kind: "Email" as const } : null,
-    settings.linkedin_url ? { href: settings.linkedin_url, label: "linkedin.com", kind: "LinkedIn" as const } : null,
-    settings.github_url ? { href: settings.github_url, label: "github.com", kind: "GitHub" as const } : null,
-  ].filter((link): link is ContactLink => Boolean(link));
+    settings.linkedin_url ? { href: settings.linkedin_url, label: prettyUrl(settings.linkedin_url), kind: "LinkedIn" as const } : null,
+    settings.github_url ? { href: githubReposUrl(settings.github_url), label: prettyUrl(settings.github_url), kind: "GitHub" as const } : null,
+    settings.leetcode_url ? { href: settings.leetcode_url, label: prettyUrl(settings.leetcode_url), kind: "LeetCode" as const } : null,
+  ];
+  const links = raw.filter((link): link is ContactLink => link !== null);
+
+  async function copyEmail() {
+    if (!settings.email) return;
+    try {
+      await navigator.clipboard.writeText(settings.email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      /* clipboard blocked: the mailto link still works */
+    }
+  }
 
   return (
     <Reveal>
-      <section className="contact-page">
+      <section className="page contact">
         <EditToolbar title="Contact">
           <EditIconButton label="Edit contact" kind="edit" onClick={() => setEditing(true)} />
         </EditToolbar>
 
-        <header className="panel panel-pad contact-hero">
-          <p className="page-kicker">Contact</p>
-          <h1 className="page-title">Let&apos;s talk</h1>
-          <p className="page-lead">
-            Open to conversations about systems, logistics, and backend work. Prefer email or the form —
-            I usually reply within a day.
-          </p>
-        </header>
+        {showHeader ? (
+          <PageHeader
+            index="07"
+            kicker="Contact"
+            title="Let's"
+            accent="talk"
+            lead="Open to conversations about systems, logistics, and backend work. Prefer email or the form — I usually reply within a day."
+          />
+        ) : null}
 
         <div className="contact-grid">
-          <aside className="panel panel-pad contact-aside">
-            <h2 className="contact-aside-title">Reach me</h2>
-            <div className="contact-list">
-              {links.length === 0 ? (
-                <div className="contact-card contact-card-static">
-                  <strong>Details</strong>
-                  <p className="muted">Add email, LinkedIn, and GitHub with Edit.</p>
-                </div>
-              ) : null}
-              {links.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  className="contact-card"
-                  target={link.href.startsWith("http") ? "_blank" : undefined}
-                  rel="noreferrer"
-                >
-                  <span className="contact-icon" aria-hidden="true">
-                    <ContactIcon kind={link.kind} />
-                  </span>
-                  <span>
-                    <strong>{link.kind}</strong>
-                    <span className="muted">{link.label}</span>
-                  </span>
-                </a>
-              ))}
-              {settings.location ? (
-                <div className="contact-card contact-card-static">
-                  <span className="contact-icon" aria-hidden="true">
-                    <ContactIcon kind="Location" />
-                  </span>
-                  <span>
-                    <strong>Location</strong>
-                    <span className="muted">{settings.location}</span>
-                  </span>
-                </div>
-              ) : null}
+          <aside className="contact-aside">
+            <div className="channel-status">
+              <span className="live-chip mono">
+                <i className="pulse" /> Channel open
+              </span>
+              <span className="mono muted">avg. reply &lt; 24h</span>
             </div>
+
+            {links.length === 0 ? (
+              <div className="channel channel-static channel-empty">
+                <span className="channel-text">
+                  <span className="mono channel-kind">Details</span>
+                  <span className="muted">Add email, LinkedIn, and GitHub with Edit.</span>
+                </span>
+              </div>
+            ) : null}
+
+            {links.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="channel"
+                target={link.href.startsWith("http") ? "_blank" : undefined}
+                rel="noreferrer"
+              >
+                <span className="channel-icon" aria-hidden="true">
+                  <ContactIcon kind={link.kind} />
+                </span>
+                <span className="channel-text">
+                  <span className="mono channel-kind">{link.kind}</span>
+                  <strong>{link.label}</strong>
+                </span>
+                <span className="channel-go" aria-hidden="true">↗</span>
+              </a>
+            ))}
+
+            {settings.email ? (
+              <button type="button" className="btn-ghost copy-btn" onClick={copyEmail}>
+                {copied ? "Copied ✓" : "Copy email address"}
+              </button>
+            ) : null}
+
+            {settings.location ? (
+              <div className="channel channel-static">
+                <span className="channel-icon" aria-hidden="true">
+                  <ContactIcon kind="Location" />
+                </span>
+                <span className="channel-text">
+                  <span className="mono channel-kind">Location</span>
+                  <strong>{settings.location}</strong>
+                </span>
+              </div>
+            ) : null}
           </aside>
 
-          <div className="panel panel-pad contact-form-panel">
-            <h2 className="contact-aside-title">Send a message</h2>
+          <div className="form-card">
+            <p className="form-req mono">
+              <b>POST</b> /hello <span>· secure</span>
+            </p>
+            <h2>Send a message</h2>
             <p className="muted contact-form-lead">Tell me a bit about what you&apos;re building.</p>
             <ContactForm email={settings.email} />
           </div>
@@ -91,7 +123,11 @@ export function ContactPage({ settings }: { settings: SiteSettings }) {
   );
 }
 
-function ContactIcon({ kind }: { kind: "Email" | "LinkedIn" | "GitHub" | "Location" }) {
+function prettyUrl(url: string) {
+  return url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+}
+
+function ContactIcon({ kind }: { kind: Kind }) {
   if (kind === "Email") {
     return (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -106,6 +142,9 @@ function ContactIcon({ kind }: { kind: "Email" | "LinkedIn" | "GitHub" | "Locati
         <path d="M6.5 8.5A1.8 1.8 0 1 1 6.5 4.9a1.8 1.8 0 0 1 0 3.6ZM4.9 10.2h3.2V19H4.9v-8.8Zm5.4 0h3.1v1.2h.05c.43-.82 1.48-1.4 3.05-1.4 3.26 0 3.86 2.15 3.86 4.94V19h-3.2v-4.3c0-1.03-.02-2.35-1.43-2.35-1.43 0-1.65 1.12-1.65 2.28V19H10.3v-8.8Z" />
       </svg>
     );
+  }
+  if (kind === "LeetCode") {
+    return <LeetCodeIcon />;
   }
   if (kind === "GitHub") {
     return (

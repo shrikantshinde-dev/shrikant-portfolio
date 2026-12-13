@@ -11,6 +11,7 @@ export type TechMeta = {
     | "DevOps and Infrastructure"
     | "Monitoring"
     | "Tools"
+    | "AI Platforms"
     | "Other";
 };
 
@@ -27,6 +28,7 @@ export const TECH_CATALOG: Record<string, TechMeta> = {
   node: { name: "Node.js", slug: "nodedotjs", color: "5FA04E", category: "Backend" },
   "rest apis": { name: "REST APIs", slug: "fastapi", color: "009688", category: "Backend" },
   mariadb: { name: "MariaDB", slug: "mariadb", color: "C49A0C", category: "Database" },
+  mysql: { name: "MySQL", slug: "mysql", color: "4479A1", category: "Database" },
   postgresql: { name: "PostgreSQL", slug: "postgresql", color: "4169E1", category: "Database" },
   postgres: { name: "PostgreSQL", slug: "postgresql", color: "4169E1", category: "Database" },
   redis: { name: "Redis", slug: "redis", color: "FF4438", category: "Database" },
@@ -47,8 +49,31 @@ export const TECH_CATALOG: Record<string, TechMeta> = {
     category: "Monitoring",
   },
   git: { name: "Git", slug: "git", color: "F05032", category: "Tools" },
-  github: { name: "GitHub", slug: "github", color: "FFFFFF", category: "Tools" },
+  github: { name: "GitHub", slug: "github", color: "181717", category: "Tools" },
   postman: { name: "Postman", slug: "postman", color: "FF6C37", category: "Tools" },
+  java: { name: "Java", slug: "openjdk", color: "E76F00", category: "Programming" },
+  "c++": { name: "C++", slug: "cplusplus", color: "00599C", category: "Programming" },
+  cpp: { name: "C++", slug: "cplusplus", color: "00599C", category: "Programming" },
+  typescript: { name: "TypeScript", slug: "typescript", color: "3178C6", category: "Programming" },
+  html: { name: "HTML", slug: "html5", color: "E34F26", category: "Frontend" },
+  css: { name: "CSS", slug: "css", color: "663399", category: "Frontend" },
+  "next.js": { name: "Next.js", slug: "nextdotjs", color: "000000", category: "Frontend" },
+  spring: { name: "Spring", slug: "spring", color: "6DB33F", category: "Backend" },
+  "spring boot": { name: "Spring Boot", slug: "springboot", color: "6DB33F", category: "Backend" },
+  flask: { name: "Flask", slug: "flask", color: "000000", category: "Backend" },
+  supabase: { name: "Supabase", slug: "supabase", color: "3FCF8E", category: "Database" },
+  opencv: { name: "OpenCV", slug: "opencv", color: "5C3EE8", category: "Other" },
+  openai: { name: "OpenAI", slug: "openai", color: "412991", category: "AI Platforms" },
+  "tailwind css": { name: "Tailwind CSS", slug: "tailwindcss", color: "06B6D4", category: "Frontend" },
+  "material ui": { name: "Material UI", slug: "mui", color: "007FFF", category: "Frontend" },
+  jupyter: { name: "Jupyter", slug: "jupyter", color: "F37626", category: "Tools" },
+  tensorflow: { name: "TensorFlow", slug: "tensorflow", color: "FF6F00", category: "Other" },
+  gitlab: { name: "GitLab", slug: "gitlab", color: "FC6D26", category: "Tools" },
+  cursor: { name: "Cursor", slug: "cursor", color: "000000", category: "AI Platforms" },
+  claude: { name: "Claude", slug: "claude", color: "D97757", category: "AI Platforms" },
+  copilot: { name: "GitHub Copilot", slug: "githubcopilot", color: "000000", category: "AI Platforms" },
+  "github copilot": { name: "GitHub Copilot", slug: "githubcopilot", color: "000000", category: "AI Platforms" },
+  antigravity: { name: "Antigravity", slug: "circle", color: "4285F4", category: "AI Platforms" },
   networkx: { name: "NetworkX", slug: "python", color: "3776AB", category: "Programming" },
   "graph algorithms": {
     name: "Graph Algorithms",
@@ -59,16 +84,17 @@ export const TECH_CATALOG: Record<string, TechMeta> = {
 };
 
 /** Home portrait orbit matches the cinematic mockup set. */
-export const HOME_ORBIT_TECH = ["Python", "React", "FastAPI", "Docker", "PostgreSQL"] as const;
+export const HOME_ORBIT_TECH = ["Python", "Java", "React", "Frappe", "Docker", "PostgreSQL"] as const;
 
 export const SKILL_GROUPS: { title: string; items: string[] }[] = [
-  { title: "Programming", items: ["Python", "JavaScript"] },
-  { title: "Frontend", items: ["Vue.js", "Svelte", "React"] },
-  { title: "Backend", items: ["Frappe", "Node.js", "REST APIs"] },
-  { title: "Database", items: ["MariaDB", "PostgreSQL", "Redis"] },
+  { title: "Programming", items: ["Python", "JavaScript", "Java", "C++"] },
+  { title: "Frontend", items: ["Svelte", "React"] },
+  { title: "Backend", items: ["Frappe", "Spring"] },
+  { title: "Database", items: ["MySQL", "MariaDB", "PostgreSQL", "Redis"] },
   { title: "DevOps and Infrastructure", items: ["Docker", "Kubernetes", "Linux"] },
   { title: "Monitoring", items: ["Prometheus", "Grafana", "VictoriaMetrics"] },
-  { title: "Tools", items: ["Git", "GitHub", "Postman"] },
+  { title: "Tools", items: ["Git", "GitHub", "GitLab", "Postman"] },
+  { title: "AI Platforms", items: ["Cursor", "Claude", "GitHub Copilot", "Antigravity"] },
 ];
 
 export function resolveTech(label: string): TechMeta {

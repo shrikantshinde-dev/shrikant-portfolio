@@ -35,36 +35,44 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   }
 
   const cover = mediaUrl(post.cover_path);
+  const words = post.body_md.trim().split(/\s+/).filter(Boolean).length;
 
   return (
     <Reveal>
-      <article className="panel panel-pad">
-        <p className="page-kicker">
-          {post.published_at
-            ? new Date(post.published_at).toLocaleDateString("en", { dateStyle: "medium" })
-            : "Note"}
-        </p>
-        <h1 className="page-title">{post.title}</h1>
-        <p className="page-lead">{post.excerpt}</p>
-        {post.tags.length > 0 ? (
-          <p>
-            {post.tags.map((tag) => (
-              <span key={tag} className="chip" style={{ marginRight: "0.35rem" }}>
-                {tag}
-              </span>
-            ))}
+      <article className="page article">
+        <Link className="back-link mono" href="/blog">
+          ← All notes
+        </Link>
+        <header className="page-head">
+          <p className="page-kicker mono">
+            <span className="page-index">NOTE</span>
+            {post.published_at
+              ? new Date(post.published_at).toLocaleDateString("en", { dateStyle: "medium" })
+              : "Draft"}
+            {" · "}
+            {Math.max(1, Math.round(words / 180))} min read
           </p>
-        ) : null}
+          <h1 className="page-title">{post.title}</h1>
+          <p className="page-lead">{post.excerpt}</p>
+          {post.tags.length > 0 ? (
+            <div className="chip-row">
+              {post.tags.map((tag) => (
+                <span key={tag} className="chip">
+                  #{tag}
+                </span>
+              ))}
+            </div>
+          ) : null}
+        </header>
         {cover ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={cover} alt="" style={{ width: "100%", borderRadius: "1rem", marginTop: "0.8rem" }} />
+          <figure className="diagram">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={cover} alt="" />
+          </figure>
         ) : null}
-        <div style={{ marginTop: "1rem" }}>
+        <div className="article-body">
           <MarkdownView source={post.body_md} />
         </div>
-        <Link className="btn-ghost" href="/blog" style={{ marginTop: "1.2rem" }}>
-          All notes
-        </Link>
       </article>
     </Reveal>
   );

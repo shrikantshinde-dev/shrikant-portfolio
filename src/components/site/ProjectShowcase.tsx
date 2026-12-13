@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { EditIconButton, EditToolbar } from "@/components/edit/EditControls";
 import { ProjectEditor } from "@/components/edit/editors";
+import { Arrow } from "@/components/site/Arrow";
+import { InView } from "@/components/site/InView";
+import { ProjectArt } from "@/components/site/ProjectArt";
 import { TechLogo } from "@/components/site/TechLogo";
 import { mediaUrl } from "@/lib/media";
 import type { Project } from "@/lib/types";
@@ -24,55 +27,55 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
         <EditIconButton label="Add project" kind="add" onClick={() => setEditing(null)} />
       </EditToolbar>
 
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem", marginBottom: "1rem" }}>
-        {categories.map((item) => (
-          <button
-            key={item}
-            type="button"
-            className="chip"
-            data-active={item === category}
-            onClick={() => setCategory(item)}
-          >
-            {item}
-          </button>
-        ))}
-      </div>
-      <div className="feature-rail">
-        {visible.length === 0 ? <p className="muted">No published projects in this filter.</p> : null}
-        {visible.map((project) => (
-          <div key={project.id} className="project-card-wrap">
+      {categories.length > 2 ? (
+        <div className="segmented" role="tablist" aria-label="Filter projects">
+          {categories.map((item) => (
+            <button
+              key={item}
+              type="button"
+              role="tab"
+              aria-selected={item === category}
+              data-active={item === category}
+              onClick={() => setCategory(item)}
+            >
+              {item}
+              <span className="segmented-count mono">
+                {item === "All" ? projects.length : projects.filter((p) => p.category === item).length}
+              </span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      <div className="project-grid">
+        {visible.length === 0 ? <p className="muted empty">No published projects in this filter.</p> : null}
+        {visible.map((project, index) => (
+          <InView key={project.id} delay={(index % 3) * 80} className="project-card-wrap">
             <div className="inline-edit-card-actions">
               <EditIconButton label="Edit project" kind="edit" onClick={() => setEditing(project)} />
             </div>
-            <Link href={`/projects/${project.slug}`} className="project-card">
-              <div className="project-art">
-                {project.cover_path ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={mediaUrl(project.cover_path)} alt="" />
-                ) : (
-                  <span>{project.title.slice(0, 1)}</span>
-                )}
-              </div>
-              <div>
-                <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
-                  <span className="chip">{project.category || "Work"}</span>
-                  {project.year ? <span className="chip">{project.year}</span> : null}
-                </div>
-                <h2 style={{ margin: "0.6rem 0 0.35rem", fontSize: "1.25rem" }}>{project.title}</h2>
-                <p className="muted" style={{ margin: 0, lineHeight: 1.55 }}>
-                  {project.summary}
+            <Link href={`/projects/${project.slug}`} className="work-card work-card-lg">
+              <ProjectArt title={project.title} cover={mediaUrl(project.cover_path)} seed={index} />
+              <div className="work-card-body">
+                <p className="work-meta mono">
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  {[project.category || "Work", project.year].filter(Boolean).join(" · ")}
                 </p>
+                <h2>{project.title}</h2>
+                <p className="muted">{project.summary}</p>
+                {project.stack.length > 0 ? (
+                  <div className="tech-row">
+                    {project.stack.map((item) => (
+                      <TechLogo key={item} label={item} withName />
+                    ))}
+                  </div>
+                ) : null}
+                <span className="link-arrow">
+                  View case study <Arrow />
+                </span>
               </div>
-              <div className="tech-row">
-                {project.stack.map((item) => (
-                  <TechLogo key={item} label={item} withName />
-                ))}
-              </div>
-              <span className="btn-ghost" style={{ justifySelf: "start", minHeight: "2.2rem" }}>
-                View details
-              </span>
             </Link>
-          </div>
+          </InView>
         ))}
       </div>
 

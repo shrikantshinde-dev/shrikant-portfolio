@@ -15,6 +15,7 @@ export type SiteSettings = {
   interests: string[];
   github_url: string;
   linkedin_url: string;
+  leetcode_url: string;
   email: string;
   resume_path: string;
   photo_path: string;
@@ -101,6 +102,18 @@ export type Post = {
 
 export type ContentSource = "preview" | "live" | "unavailable";
 
+/** A field of experience: domain knowledge that isn't tied to a single project. */
+export type Domain = {
+  id: string;
+  title: string;
+  summary: string;
+  highlights: string[];
+  sort_order: number;
+  published: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
 export type DesktopBundle = {
   source: ContentSource;
   settings: SiteSettings;
@@ -109,6 +122,7 @@ export type DesktopBundle = {
   experience: ExperienceItem[];
   skills: Skill[];
   posts: Post[];
+  domains: Domain[];
 };
 
 export type GithubStats = {

@@ -2,6 +2,7 @@ import { previewBundle, unavailableBundle } from "./fallback";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "./supabase/env";
 import type {
   DesktopBundle,
+  Domain,
   ExperienceItem,
   Post,
   Project,
@@ -49,7 +50,7 @@ function normalizeSettings(row: SiteSettings | undefined): SiteSettings {
 export async function loadBundle(): Promise<DesktopBundle> {
   if (!isSupabaseConfigured()) return previewBundle;
 
-  const [settingsRows, projects, designs, experience, skills, posts] =
+  const [settingsRows, projects, designs, experience, skills, posts, domains] =
     await Promise.all([
       rest<SiteSettings[]>("site_settings?select=*&id=eq.1"),
       rest<Project[]>(
@@ -65,6 +66,8 @@ export async function loadBundle(): Promise<DesktopBundle> {
       rest<Post[]>(
         "posts?select=*&published=eq.true&order=published_at.desc.nullslast",
       ),
+      // Optional table: an older database without it still renders the rest of the site.
+      rest<Domain[]>("domains?select=*&published=eq.true&order=sort_order.asc"),
     ]);
 
   if (!settingsRows || !projects || !designs || !experience || !skills || !posts) {
@@ -86,6 +89,10 @@ export async function loadBundle(): Promise<DesktopBundle> {
       project_slugs: asArray(skill.project_slugs),
     })),
     posts: posts.map((post) => ({ ...post, tags: asArray(post.tags) })),
+    domains: asArray(domains).map((domain) => ({
+      ...domain,
+      highlights: asArray(domain.highlights),
+    })),
   };
 }
 

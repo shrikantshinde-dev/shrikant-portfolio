@@ -1,90 +1,101 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { MarkdownView } from "@/components/MarkdownView";
 import { EditIconButton, EditToolbar } from "@/components/edit/EditControls";
 import { AboutEditor } from "@/components/edit/editors";
+import { Arrow } from "@/components/site/Arrow";
+import { InView } from "@/components/site/InView";
+import { PageHeader } from "@/components/site/PageHeader";
 import { Reveal } from "@/components/site/Reveal";
+import { dateRange, initials, isCurrent, isEducation } from "@/lib/experience";
 import { mediaUrl } from "@/lib/media";
 import type { DesktopBundle } from "@/lib/types";
 
-export function AboutPage({ bundle }: { bundle: DesktopBundle }) {
-  const { settings } = bundle;
+export function AboutPage({ bundle, showHeader = true }: { bundle: DesktopBundle; showHeader?: boolean }) {
+  const { settings, experience } = bundle;
   const photo = mediaUrl(settings.photo_path);
   const [editing, setEditing] = useState(false);
-  const initials = (settings.name || "AR")
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
+  const current = experience.find((item) => !isEducation(item) && isCurrent(item));
+  const education = experience.find(isEducation);
+
+  const facts = [
+    ["Role", settings.role_line || "Software Developer"],
+    current ? ["Currently", `${current.org} · since ${current.start_label}`] : null,
+    settings.location ? ["Based in", settings.location] : null,
+    education ? ["Studied", `${education.role_title} · ${dateRange(education)}`] : null,
+  ].filter((row): row is string[] => Boolean(row));
 
   return (
     <Reveal>
-      <section className="about-page">
+      <section className="page about">
         <EditToolbar title="About">
           <EditIconButton label="Edit about" kind="edit" onClick={() => setEditing(true)} />
         </EditToolbar>
 
-        <header className="panel panel-pad about-hero">
-          <p className="page-kicker">About Me</p>
-          <div className="about-layout">
-            <div className="about-photo-wrap">
-              <div className="about-photo-ring" aria-hidden="true" />
+        {showHeader ? <PageHeader index="01" kicker="About me" title="The engineer behind" accent="the systems" /> : null}
+
+        <div className="about-grid">
+          <aside className="id-card">
+            <div className="id-photo">
+              <span className="id-ring" aria-hidden="true" />
               {photo ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={photo} alt={settings.name} className="about-photo" />
+                <img src={photo} alt={settings.name} />
               ) : (
-                <div className="about-photo about-photo-empty" role="img" aria-label="Photo placeholder">
-                  <span className="about-photo-initials">{initials || "AR"}</span>
-                  <span className="about-photo-hint">Add your photo with Edit</span>
-                </div>
+                <span className="id-initials" role="img" aria-label={settings.name}>
+                  {initials(settings.name || "A R", "AR")}
+                </span>
               )}
             </div>
-
-            <div className="about-copy">
-              <h1 className="page-title">{settings.name}</h1>
-              <p className="about-role">{settings.role_line || "Software Developer"}</p>
-              {settings.location ? (
-                <p className="about-location">
-                  <LocationPin />
-                  {settings.location}
-                </p>
-              ) : null}
+            <div className="id-name">
+              <strong>{settings.name}</strong>
+              <span className="mono">ID · {initials(settings.name || "AR")}-{new Date().getFullYear()}</span>
             </div>
-          </div>
-        </header>
+            <dl className="id-facts">
+              {facts.map(([label, value]) => (
+                <div key={label}>
+                  <dt className="mono">{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <Link className="btn" href="/contact">
+              Say hello <Arrow />
+            </Link>
+          </aside>
 
-        <div className="panel panel-pad about-story">
-          <h2 className="about-section-title">My story</h2>
-          <div className="about-body">
-            <MarkdownView source={settings.about_md || settings.intro} />
-          </div>
-          {settings.interests.length > 0 ? (
-            <div className="about-interests-block">
-              <h3 className="about-section-title about-section-title-sm">Interests</h3>
-              <div className="about-interests">
-                {settings.interests.map((interest) => (
-                  <span key={interest} className="chip">
-                    {interest}
-                  </span>
-                ))}
+          <div className="about-main">
+            <InView className="story">
+              <p className="page-kicker mono">
+                <span className="page-index">LOG</span>My story
+              </p>
+              <div className="story-body">
+                <MarkdownView source={settings.about_md || settings.intro} />
               </div>
-            </div>
-          ) : null}
+            </InView>
+
+            {settings.interests.length > 0 ? (
+              <InView className="interests">
+                <p className="page-kicker mono">
+                  <span className="page-index">OFF-DUTY</span>Interests
+                </p>
+                <div className="interest-grid">
+                  {settings.interests.map((interest, index) => (
+                    <span key={interest} className="interest">
+                      <span className="mono">{String(index + 1).padStart(2, "0")}</span>
+                      {interest}
+                    </span>
+                  ))}
+                </div>
+              </InView>
+            ) : null}
+          </div>
         </div>
 
         <AboutEditor open={editing} onClose={() => setEditing(false)} settings={settings} />
       </section>
     </Reveal>
-  );
-}
-
-function LocationPin() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-      <path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z" />
-      <circle cx="12" cy="10" r="2.2" />
-    </svg>
   );
 }

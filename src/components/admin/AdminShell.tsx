@@ -15,6 +15,7 @@ const links = [
   { href: "/admin/projects", label: "Projects" },
   { href: "/admin/designs", label: "System designs" },
   { href: "/admin/experience", label: "Experience" },
+  { href: "/admin/domains", label: "Fields of experience" },
   { href: "/admin/skills", label: "Skills" },
   { href: "/admin/posts", label: "Blog" },
 ];

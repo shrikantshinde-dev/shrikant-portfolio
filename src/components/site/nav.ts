@@ -1,13 +1,16 @@
 export const publicNav = [
-  { href: "/", label: "Home", icon: "home" },
-  { href: "/about", label: "About Me", icon: "about" },
-  { href: "/projects", label: "Projects", icon: "projects" },
-  { href: "/experience", label: "Experience", icon: "experience" },
-  { href: "/skills", label: "Skills", icon: "skills" },
-  { href: "/blog", label: "Blog", icon: "blog" },
-  { href: "/resume", label: "Resume", icon: "resume" },
-  { href: "/contact", label: "Contact", icon: "contact" },
+  { href: "/", label: "Home", short: "Home", icon: "home" },
+  { href: "/about", label: "About Me", short: "About", icon: "about" },
+  { href: "/projects", label: "Projects", short: "Work", icon: "projects" },
+  { href: "/experience", label: "Experience", short: "Route", icon: "experience" },
+  { href: "/skills", label: "Skills", short: "Stack", icon: "skills" },
+  { href: "/blog", label: "Blog", short: "Notes", icon: "blog" },
+  { href: "/resume", label: "Resume", short: "CV", icon: "resume" },
+  { href: "/contact", label: "Contact", short: "Contact", icon: "contact" },
 ] as const;
+
+/** Bottom dock on phones. Everything else lives behind "More". */
+export const mobileDock = ["/", "/projects", "/experience", "/contact"] as const;
 
 export type NavIcon = (typeof publicNav)[number]["icon"];
 

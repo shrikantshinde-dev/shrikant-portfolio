@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageHeader } from "@/components/site/PageHeader";
 import { Reveal } from "@/components/site/Reveal";
 import { loadBundle } from "@/lib/content";
 
@@ -10,20 +11,21 @@ export default async function DesignsPage() {
   const { designs } = await loadBundle();
   return (
     <Reveal>
-      <section className="panel panel-pad">
-        <p className="page-kicker">System design</p>
-        <h1 className="page-title">Architecture notes</h1>
-        <p className="page-lead">Optional deep-dives. Edit them in Admin.</p>
-        <div className="blog-list" style={{ marginTop: "1.2rem" }}>
-          {designs.length === 0 ? <p className="muted">No published designs yet.</p> : null}
-          {designs.map((design) => (
-            <Link key={design.id} href={`/system-design/${design.slug}`} className="blog-item blog-item-plain">
-              <div>
-                <h2 style={{ margin: "0 0 0.35rem", fontSize: "1.15rem" }}>{design.title}</h2>
-                <p className="muted" style={{ margin: 0 }}>
-                  {design.summary}
-                </p>
-              </div>
+      <section className="page">
+        <PageHeader index="08" kicker="System design" title="Architecture" accent="notes" lead="Deep-dives into how the pieces fit together." />
+        <div className="entries">
+          {designs.length === 0 ? <p className="muted empty">No published designs yet.</p> : null}
+          {designs.map((design, index) => (
+            <Link key={design.id} href={`/system-design/${design.slug}`} className="entry">
+              <span className="entry-date mono">SD-{String(index + 1).padStart(2, "0")}</span>
+              <span className="entry-main">
+                <strong>{design.title}</strong>
+                <span className="muted">{design.summary}</span>
+              </span>
+              <span className="entry-side mono">
+                read
+                <span className="entry-go" aria-hidden="true">→</span>
+              </span>
             </Link>
           ))}
         </div>

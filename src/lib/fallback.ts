@@ -22,6 +22,7 @@ export const emptySettings: SiteSettings = {
   interests: [],
   github_url: "",
   linkedin_url: "",
+  leetcode_url: "",
   email: "",
   resume_path: "",
   photo_path: "",
@@ -45,6 +46,7 @@ Write your own story in Admin after connecting Supabase.`,
   interests: ["Learning", "Open source", "Coffee"],
   github_url: "",
   linkedin_url: "",
+  leetcode_url: "",
   email: "",
   resume_path: "",
   photo_path: "",
@@ -198,6 +200,7 @@ export const previewBundle: DesktopBundle = {
   experience,
   skills,
   posts,
+  domains: [],
 };
 
 export const unavailableBundle: DesktopBundle = {
@@ -208,4 +211,5 @@ export const unavailableBundle: DesktopBundle = {
   experience: [],
   skills: [],
   posts: [],
+  domains: [],
 };

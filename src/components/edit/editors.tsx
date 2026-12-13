@@ -7,7 +7,7 @@ import { useAdminMode } from "@/components/edit/AdminModeContext";
 import { mediaUrl } from "@/lib/media";
 import { slugify, splitList } from "@/lib/slug";
 import { browserSupabase } from "@/lib/supabase/browser";
-import type { ExperienceItem, Post, Project, SiteSettings, Skill } from "@/lib/types";
+import type { Domain, ExperienceItem, Post, Project, SiteSettings, Skill } from "@/lib/types";
 
 type Notice = { error: string; note: string };
 
@@ -59,6 +59,7 @@ export function SettingsEditor({
             email: draft.email,
             github_url: draft.github_url,
             linkedin_url: draft.linkedin_url,
+            leetcode_url: draft.leetcode_url,
             location: draft.location,
           }
         : {
@@ -70,6 +71,7 @@ export function SettingsEditor({
             email: draft.email,
             github_url: draft.github_url,
             linkedin_url: draft.linkedin_url,
+            leetcode_url: draft.leetcode_url,
             seo_title: draft.seo_title,
             seo_description: draft.seo_description,
             photo_path: draft.photo_path,
@@ -119,6 +121,7 @@ export function SettingsEditor({
             <label className="os-field"><span>Email</span><input value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} /></label>
             <label className="os-field"><span>LinkedIn URL</span><input value={draft.linkedin_url} onChange={(e) => setDraft({ ...draft, linkedin_url: e.target.value })} /></label>
             <label className="os-field"><span>GitHub URL</span><input value={draft.github_url} onChange={(e) => setDraft({ ...draft, github_url: e.target.value })} /></label>
+            <label className="os-field"><span>LeetCode URL</span><input value={draft.leetcode_url ?? ""} onChange={(e) => setDraft({ ...draft, leetcode_url: e.target.value })} /></label>
             <label className="os-field"><span>Location</span><input value={draft.location} onChange={(e) => setDraft({ ...draft, location: e.target.value })} /></label>
           </>
         )}
@@ -718,6 +721,103 @@ export function PostEditor({
           ) : null}
           <FileButton accept="image/*" folder="covers" kind="image" label="Upload cover" onUploaded={(path) => setDraft({ ...draft, cover_path: path })} />
         </div>
+        <label className="os-field" style={{ gridTemplateColumns: "auto 1fr" }}>
+          <span>
+            <input type="checkbox" checked={Boolean(draft.published)} onChange={(e) => setDraft({ ...draft, published: e.target.checked })} /> Published
+          </span>
+        </label>
+        <Status error={notice.error} note={notice.note} />
+      </form>
+    </EditModal>
+  );
+}
+
+export function DomainEditor({
+  open,
+  onClose,
+  initial,
+}: {
+  open: boolean;
+  onClose: () => void;
+  initial: Domain | null;
+}) {
+  const { refreshSite } = useAdminMode();
+  const notice = useNotice();
+  const isNew = !initial;
+  const [draft, setDraft] = useState<Partial<Domain> & { highlightsText?: string }>({});
+
+  useEffect(() => {
+    if (!open) return;
+    setDraft(
+      initial
+        ? { ...initial, highlightsText: initial.highlights.join("\n") }
+        : { title: "", summary: "", highlightsText: "", sort_order: 0, published: true },
+    );
+  }, [open, initial]);
+
+  async function onSave(event: FormEvent) {
+    event.preventDefault();
+    const supabase = browserSupabase();
+    if (!supabase) return;
+    notice.setBusy(true);
+    const payload = {
+      title: draft.title ?? "",
+      summary: draft.summary ?? "",
+      highlights: (draft.highlightsText ?? "")
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean),
+      sort_order: Number(draft.sort_order ?? 0),
+      published: Boolean(draft.published),
+    };
+    const { error } = isNew
+      ? await supabase.from("domains").insert({ ...payload, id: crypto.randomUUID() })
+      : await supabase.from("domains").update(payload).eq("id", initial!.id);
+    notice.setBusy(false);
+    if (error) {
+      notice.setError(error.message);
+      return;
+    }
+    await refreshSite();
+    onClose();
+  }
+
+  async function onDelete() {
+    if (!initial || !window.confirm("Delete this field of experience?")) return;
+    const supabase = browserSupabase();
+    if (!supabase) return;
+    const { error } = await supabase.from("domains").delete().eq("id", initial.id);
+    if (error) {
+      notice.setError(error.message);
+      return;
+    }
+    await refreshSite();
+    onClose();
+  }
+
+  return (
+    <EditModal
+      open={open}
+      title={isNew ? "Add field of experience" : "Edit field of experience"}
+      onClose={onClose}
+      footer={
+        <div className="edit-modal-actions">
+          {!isNew ? (
+            <button type="button" className="btn-ghost" onClick={() => void onDelete()}>
+              Delete
+            </button>
+          ) : null}
+          <button className="btn" type="submit" form="domain-editor" disabled={notice.busy}>
+            {notice.busy ? "Saving…" : "Save"}
+          </button>
+        </div>
+      }
+    >
+      <form id="domain-editor" onSubmit={onSave}>
+        <label className="os-field"><span>Field</span><input value={draft.title ?? ""} onChange={(e) => setDraft({ ...draft, title: e.target.value })} /></label>
+        <label className="os-field"><span>One-line summary</span><textarea rows={2} value={draft.summary ?? ""} onChange={(e) => setDraft({ ...draft, summary: e.target.value })} /></label>
+        <label className="os-field"><span>Highlights</span><textarea rows={5} value={draft.highlightsText ?? ""} onChange={(e) => setDraft({ ...draft, highlightsText: e.target.value })} /><span>One per line</span></label>
+        <label className="os-field"><span>Order</span><input type="number" value={Number(draft.sort_order ?? 0)} onChange={(e) => setDraft({ ...draft, sort_order: Number(e.target.value) })} /></label>
         <label className="os-field" style={{ gridTemplateColumns: "auto 1fr" }}>
           <span>
             <input type="checkbox" checked={Boolean(draft.published)} onChange={(e) => setDraft({ ...draft, published: e.target.checked })} /> Published

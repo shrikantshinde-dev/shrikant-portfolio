@@ -43,6 +43,11 @@ export function SearchModal({
           open(results[cursor]);
         }}
       >
+        <div className="search-input">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
         <input
           autoFocus
           aria-label="Search pages and projects"
@@ -61,6 +66,8 @@ export function SearchModal({
             }
           }}
         />
+          <kbd>esc</kbd>
+        </div>
         {results.length === 0 ? <p className="muted">No matches</p> : null}
         {results.map((item, index) => (
           <a
@@ -72,7 +79,8 @@ export function SearchModal({
               open(item);
             }}
           >
-            <strong>{item.title}</strong> <span className="muted">{item.kind}</span>
+            <strong>{item.title}</strong>
+            <span className="search-kind mono">{item.kind}</span>
           </a>
         ))}
       </form>

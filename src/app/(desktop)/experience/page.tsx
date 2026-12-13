@@ -7,10 +7,10 @@ export const revalidate = 60;
 export const metadata: Metadata = { title: "Experience" };
 
 export default async function ExperiencePage() {
-  const { experience } = await loadBundle();
+  const { experience, domains } = await loadBundle();
   return (
     <Reveal>
-      <ExperienceTimeline items={experience} />
+      <ExperienceTimeline items={experience} domains={domains} />
     </Reveal>
   );
 }

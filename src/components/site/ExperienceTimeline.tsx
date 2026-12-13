@@ -3,79 +3,65 @@
 import { useState } from "react";
 import { EditIconButton, EditToolbar } from "@/components/edit/EditControls";
 import { ExperienceEditor } from "@/components/edit/editors";
+import { DomainGrid } from "@/components/site/DomainGrid";
+import { InView } from "@/components/site/InView";
+import { PageHeader } from "@/components/site/PageHeader";
 import { TechLogo } from "@/components/site/TechLogo";
-import type { ExperienceItem } from "@/lib/types";
+import { bullets, dateRange, initials, isCurrent, isEducation, techFor } from "@/lib/experience";
+import type { Domain, ExperienceItem } from "@/lib/types";
 
-function isEducation(item: ExperienceItem) {
-  const hay = `${item.role_title} ${item.org}`.toLowerCase();
-  return /b\.?e\.?|bachelor|graduate|university|college|education|degree/.test(hay);
-}
-
-function isCurrent(item: ExperienceItem) {
-  return /present|now|current/i.test(item.end_label || "");
-}
-
-function techFor(item: ExperienceItem) {
-  const hay = `${item.role_title} ${item.org} ${item.summary}`.toLowerCase();
-  if (hay.includes("control tower") || hay.includes("observability") || hay.includes("ftms")) {
-    return ["Python", "Frappe", "JavaScript", "Grafana", "Docker"];
-  }
-  if (hay.includes("intern") || hay.includes("web development")) {
-    return ["JavaScript", "Vue.js", "Python"];
-  }
-  return [];
-}
-
-function bullets(summary: string) {
-  return summary
-    .split("\n")
-    .map((line) => line.replace(/^[-*•]\s*/, "").trim())
-    .filter(Boolean);
-}
-
-function orgInitials(org: string) {
-  const parts = org.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "•";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-}
-
-export function ExperienceTimeline({ items }: { items: ExperienceItem[] }) {
+export function ExperienceTimeline({
+  items,
+  domains = [],
+  showHeader = true,
+}: {
+  items: ExperienceItem[];
+  domains?: Domain[];
+  showHeader?: boolean;
+}) {
   const work = items.filter((item) => !isEducation(item));
   const education = items.filter((item) => isEducation(item));
   const [editing, setEditing] = useState<ExperienceItem | null | undefined>(undefined);
 
   return (
-    <div className="exp-page">
+    <div className="page">
       <EditToolbar title="Experience">
         <EditIconButton label="Add experience" kind="add" onClick={() => setEditing(null)} />
       </EditToolbar>
 
-      <header className="exp-banner exp-banner-simple">
-        <div className="exp-banner-copy">
-          <p className="exp-pill">Experience</p>
-          <h1 className="exp-title">Work experience</h1>
-          <p className="page-lead">Roles and the systems I shipped along the way.</p>
-        </div>
-      </header>
+      {showHeader ? (
+        <PageHeader
+          index="03"
+          kicker="Experience"
+          title="Work"
+          accent="experience"
+          lead="Roles and the systems I shipped along the way."
+        />
+      ) : null}
 
       {work.length > 0 ? (
-        <section className="exp-section">
-          <div className="exp-rail">
-            {work.map((item, index) => (
-              <WorkCard key={item.id} item={item} index={index} onEdit={() => setEditing(item)} />
-            ))}
-          </div>
+        <ol className="timeline">
+          {work.map((item, index) => (
+            <WorkCard key={item.id} item={item} index={index} total={work.length} onEdit={() => setEditing(item)} />
+          ))}
+        </ol>
+      ) : null}
+
+      {domains.length > 0 ? (
+        <section className="exp-fields">
+          <p className="page-kicker mono">
+            <span className="page-index">FIELDS</span>Fields of experience
+          </p>
+          <DomainGrid domains={domains} />
         </section>
       ) : null}
 
       {education.length > 0 ? (
-        <section className="exp-section">
-          <div className="exp-section-head">
-            <p className="exp-pill">Education</p>
-            <h2 className="exp-title exp-title-sm">Education</h2>
-          </div>
-          <div className="exp-edu-list">
+        <section className="edu">
+          <p className="page-kicker mono">
+            <span className="page-index">ORIGIN</span>Education
+          </p>
+          <div className="edu-grid">
             {education.map((item) => (
               <EducationCard key={item.id} item={item} onEdit={() => setEditing(item)} />
             ))}
@@ -83,7 +69,7 @@ export function ExperienceTimeline({ items }: { items: ExperienceItem[] }) {
         </section>
       ) : null}
 
-      {items.length === 0 ? <p className="muted panel panel-pad">No published experience yet.</p> : null}
+      {items.length === 0 ? <p className="muted empty">No published experience yet.</p> : null}
 
       <ExperienceEditor
         open={editing !== undefined}
@@ -97,10 +83,12 @@ export function ExperienceTimeline({ items }: { items: ExperienceItem[] }) {
 function WorkCard({
   item,
   index,
+  total,
   onEdit,
 }: {
   item: ExperienceItem;
   index: number;
+  total: number;
   onEdit: () => void;
 }) {
   const current = isCurrent(item);
@@ -108,82 +96,77 @@ function WorkCard({
   const points = bullets(item.summary);
 
   return (
-    <article className="exp-work" data-current={current ? "true" : "false"}>
-      <div className="exp-marker" aria-hidden="true">
-        {String(index + 1).padStart(2, "0")}
+    <InView as="li" className="tl-item" delay={index * 80}>
+      <div className="tl-rail" aria-hidden="true">
+        <span className="tl-dot" data-live={current} />
+        {index < total - 1 ? <span className="tl-line" /> : null}
       </div>
-      <div className="exp-work-card exp-work-card-plain">
+      <article className="tl-card exp-work-card" data-current={current}>
         <div className="inline-edit-card-actions">
           <EditIconButton label="Edit experience" kind="edit" onClick={onEdit} />
         </div>
-        <div className="exp-work-main">
-          <div className="exp-work-head">
-            <div className="exp-org-badge" aria-hidden="true">
-              {orgInitials(item.org || item.role_title)}
-            </div>
-            <div>
-              <h3>{item.role_title}</h3>
-              {item.org ? <p className="exp-org">{item.org}</p> : null}
-              <div className="exp-date-row">
-                <span className="chip">
-                  {item.start_label}
-                  {item.end_label ? ` – ${item.end_label}` : ""}
-                </span>
-                {current ? (
-                  <span className="chip exp-live">
-                    <i /> Current
-                  </span>
-                ) : null}
-              </div>
-            </div>
+        <header className="tl-head">
+          <span className="tl-badge mono" aria-hidden="true">
+            {initials(item.org || item.role_title)}
+          </span>
+          <div className="tl-title">
+            <h2>{item.role_title}</h2>
+            {item.org ? <p className="tl-org">{item.org}</p> : null}
           </div>
+          <div className="tl-meta">
+            <span className="tl-date mono">{dateRange(item)}</span>
+            {current ? (
+              <span className="live-chip mono">
+                <i className="pulse" /> Current
+              </span>
+            ) : null}
+          </div>
+        </header>
 
-          {points.length > 0 ? (
-            <ul className="exp-points">
-              {points.map((point) => (
-                <li key={point}>
-                  <span>{point}</span>
-                </li>
-              ))}
-            </ul>
-          ) : null}
+        {points.length > 0 ? (
+          <ul className="tl-points">
+            {points.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+        ) : null}
 
-          {tech.length > 0 ? (
-            <div className="exp-stack">
-              <p className="exp-stack-label">Tech Stack</p>
-              <div className="tech-row">
-                {tech.map((label) => (
-                  <TechLogo key={label} label={label} withName />
-                ))}
-              </div>
-            </div>
-          ) : null}
-        </div>
-      </div>
-    </article>
+        {tech.length > 0 ? (
+          <div className="tech-row">
+            {tech.map((label) => (
+              <TechLogo key={label} label={label} withName />
+            ))}
+          </div>
+        ) : null}
+      </article>
+    </InView>
   );
 }
 
 function EducationCard({ item, onEdit }: { item: ExperienceItem; onEdit: () => void }) {
-  const major = item.role_title.replace(/^b\.?e\.?\s*(in)?\s*/i, "").trim() || "Computer Engineering";
-  const degree = /b\.?e\.?/i.test(item.role_title) ? "Bachelor of Engineering (B.E.)" : item.role_title;
+  const notes = bullets(item.summary);
 
   return (
-    <article className="exp-edu-card">
+    <InView as="article" className="edu-card exp-edu-card">
       <div className="inline-edit-card-actions">
         <EditIconButton label="Edit education" kind="edit" onClick={onEdit} />
       </div>
-      <div className="exp-edu-copy">
-        <h3>{degree}</h3>
-        <p className="exp-org">{major}</p>
-        {item.org ? <p className="muted">{item.org}</p> : null}
+      <span className="edu-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <path d="m2 9 10-5 10 5-10 5Z" />
+          <path d="M6 11v5c3 2 9 2 12 0v-5" />
+        </svg>
+      </span>
+      <div>
+        <h3>{item.role_title}</h3>
+        {item.org ? <p className="tl-org">{item.org}</p> : null}
+        {notes.map((note) => (
+          <p key={note} className="muted">
+            {note}
+          </p>
+        ))}
       </div>
-      <div className="exp-edu-meta">
-        <span className="chip">
-          {item.start_label}
-          {item.end_label ? ` – ${item.end_label}` : ""}
-        </span>
-      </div>
-    </article>
+      <span className="tl-date mono">{dateRange(item)}</span>
+    </InView>
   );
 }

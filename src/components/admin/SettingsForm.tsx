@@ -53,6 +53,7 @@ export function SettingsForm() {
         email: settings.email,
         github_url: settings.github_url,
         linkedin_url: settings.linkedin_url,
+        leetcode_url: settings.leetcode_url,
         seo_title: settings.seo_title,
         seo_description: settings.seo_description,
       })
@@ -82,6 +83,7 @@ export function SettingsForm() {
           ["email", "Email"],
           ["github_url", "GitHub URL"],
           ["linkedin_url", "LinkedIn URL"],
+          ["leetcode_url", "LeetCode URL"],
           ["seo_title", "SEO title"],
           ["seo_description", "SEO description"],
         ] as const

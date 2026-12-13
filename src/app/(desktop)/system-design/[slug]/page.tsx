@@ -35,24 +35,34 @@ export default async function DesignPage({ params }: { params: Promise<{ slug: s
 
   return (
     <Reveal>
-      <article className="panel panel-pad">
-        <p className="page-kicker">System design</p>
-        <h1 className="page-title">{design.title}</h1>
-        <p className="page-lead">{design.summary}</p>
-        {diagram ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={diagram} alt="" style={{ width: "100%", borderRadius: "1rem" }} />
-        ) : null}
-        <MarkdownView source={design.body_md} />
-        {design.tradeoffs_md ? (
-          <>
-            <h2>Trade-offs</h2>
-            <MarkdownView source={design.tradeoffs_md} />
-          </>
-        ) : null}
-        <Link className="btn-ghost" href="/system-design">
-          All designs
+      <article className="page article">
+        <Link className="back-link mono" href="/system-design">
+          ← All designs
         </Link>
+        <header className="page-head">
+          <p className="page-kicker mono">
+            <span className="page-index">SD</span>System design
+          </p>
+          <h1 className="page-title">{design.title}</h1>
+          <p className="page-lead">{design.summary}</p>
+        </header>
+        {diagram ? (
+          <figure className="diagram">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={diagram} alt={`${design.title} diagram`} />
+          </figure>
+        ) : null}
+        <div className="article-body">
+          <MarkdownView source={design.body_md} />
+          {design.tradeoffs_md ? (
+            <aside className="callout">
+              <p className="page-kicker mono">
+                <span className="page-index">⚖</span>Trade-offs
+              </p>
+              <MarkdownView source={design.tradeoffs_md} />
+            </aside>
+          ) : null}
+        </div>
       </article>
     </Reveal>
   );
